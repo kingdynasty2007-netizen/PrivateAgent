@@ -20,12 +20,15 @@ subprojects {
     project.evaluationDependsOn(":app")
 }
 
-// Keep Java compilation aligned with the Kotlin JVM 17 target used by the app
-// and Android plugins such as Shizuku.
+// Android library plugins can apply their own Java 11 defaults after this
+// root project is evaluated. Apply the override after each subproject has
+// finished configuring so JavaCompile matches Kotlin's JVM 17 target.
 subprojects {
-    tasks.withType<org.gradle.api.tasks.compile.JavaCompile>().configureEach {
-        sourceCompatibility = JavaVersion.VERSION_17.toString()
-        targetCompatibility = JavaVersion.VERSION_17.toString()
+    afterEvaluate {
+        tasks.withType<org.gradle.api.tasks.compile.JavaCompile>().configureEach {
+            sourceCompatibility = JavaVersion.VERSION_17.toString()
+            targetCompatibility = JavaVersion.VERSION_17.toString()
+        }
     }
 }
 
