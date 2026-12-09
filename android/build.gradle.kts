@@ -1,3 +1,5 @@
+import org.gradle.api.tasks.compile.JavaCompile
+
 allprojects {
     repositories {
         google()
@@ -20,12 +22,13 @@ subprojects {
     project.evaluationDependsOn(":app")
 }
 
-// Run after every Android subproject has been evaluated. This avoids calling
-// Project.afterEvaluate on projects that evaluationDependsOn(":app") already
-// evaluated, while aligning JavaCompile with the Kotlin JVM 17 target.
-gradle.projectsEvaluated {
-    rootProject.allprojects { subproject ->
-        subproject.tasks.withType<org.gradle.api.tasks.compile.JavaCompile>().configureEach {
+// Shizuku's Android library declares Java 11 while its Kotlin compiler targets
+// JVM 17. Configure JavaCompile tasks when the Android library plugin is applied
+// so both compilers use the same bytecode target. configureEach also covers
+// compile tasks registered after the plugin callback runs.
+subprojects {
+    plugins.withId("com.android.library") {
+        tasks.withType<JavaCompile>().configureEach {
             sourceCompatibility = JavaVersion.VERSION_17.toString()
             targetCompatibility = JavaVersion.VERSION_17.toString()
         }
