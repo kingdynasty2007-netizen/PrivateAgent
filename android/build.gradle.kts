@@ -20,12 +20,12 @@ subprojects {
     project.evaluationDependsOn(":app")
 }
 
-// Android library plugins can apply their own Java 11 defaults after this
-// root project is evaluated. Apply the override after each subproject has
-// finished configuring so JavaCompile matches Kotlin's JVM 17 target.
-subprojects {
-    afterEvaluate {
-        tasks.withType<org.gradle.api.tasks.compile.JavaCompile>().configureEach {
+// Run after every Android subproject has been evaluated. This avoids calling
+// Project.afterEvaluate on projects that evaluationDependsOn(":app") already
+// evaluated, while aligning JavaCompile with the Kotlin JVM 17 target.
+gradle.projectsEvaluated {
+    rootProject.allprojects { subproject ->
+        subproject.tasks.withType<org.gradle.api.tasks.compile.JavaCompile>().configureEach {
             sourceCompatibility = JavaVersion.VERSION_17.toString()
             targetCompatibility = JavaVersion.VERSION_17.toString()
         }
